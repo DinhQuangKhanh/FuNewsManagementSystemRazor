@@ -1,0 +1,90 @@
+@page
+@using System.Security.Claims
+@model FuNewsRazor.Pages.NewsArticles.Details
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "News Article Management";
+    var roleClaim = User.FindFirst(ClaimTypes.Role);
+    int role = (roleClaim == null || string.IsNullOrEmpty(roleClaim.Value)) ? 0 : int.TryParse(roleClaim.Value, out var parsedRole) ? parsedRole : 0;
+    Layout = role switch
+    {
+        1 => "~/Pages/Shared/_LayoutStaff.cshtml",
+        2 => "~/Pages/Shared/_LayoutLecturer.cshtml",
+        3 => "~/Pages/Shared/_LayoutAdmin.cshtml",
+        _ => "~/Pages/Shared/_LayoutGuest.cshtml"
+    };
+}
+
+<div class="container mt-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="/NewsArticles">News</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.NewsArticle.NewsTitle</li>
+        </ol>
+    </nav>
+
+    <h1 class="text-primary fw-bold">@Model.NewsArticle.NewsTitle</h1>
+    <p class="text-muted">@Model.NewsArticle.CreatedDate | By @Model.NewsArticle.CreatedBy?.AccountName</p>
+
+    <h4 class="mt-3 text-secondary">@Model.NewsArticle.Headline</h4>
+    <div class="mt-3 fs-5" style="line-height: 1.8;">
+        @Html.Raw(Model.NewsArticle.NewsContent)
+    </div>
+
+    <div class="mt-4 text-muted">
+        <small>Source: @Model.NewsArticle.NewsSource | Category: @Model.NewsArticle.Category?.CategoryName</small>
+    </div>
+
+    <div class="mt-4 d-flex gap-2">
+        <a href="https://www.facebook.com/sharer/sharer.php?u=@Url.PageLink()" target="_blank" class="btn btn-primary btn-sm">Share on Facebook</a>
+        <a href="https://twitter.com/intent/tweet?url=@Url.PageLink()&text=@Model.NewsArticle.NewsTitle" target="_blank" class="btn btn-info btn-sm">Share on Twitter</a>
+    </div>
+
+    <div class="mt-4">
+        <a asp-page="./Index" class="btn btn-outline-secondary">Back to News</a>
+    </div>
+</div>
+<input type="hidden" id="newsArticleId" value="@Model.NewsArticleId" />oi=-0
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/microsoft/signalr/dist/browser/signalr.js"></script>
+<script src="~/js/site.js"></script>
+
+
+<style>
+    .comment-list-container {
+        max-height: 400px; 
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        padding: 10px;
+        background-color: #f9f9f9;
+        border-radius: 5px;
+    }
+
+    .comment-list-container {
+        max-height: 50vh;
+        overflow-y: auto;
+    }
+    /* Avatar tròn */
+    .avatar-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+    }
+
+    /* Nút thích và trả lời */
+    .btn-link {
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+        .btn-link:hover {
+            text-decoration: underline;
+        }
+</style>
